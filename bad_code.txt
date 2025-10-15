@@ -1,0 +1,10 @@
+def add_numbers(a, b):
+    # This function adds two numbers
+    result = a + b
+    return result
+
+# Bad code example: no error handling, poor naming, no docstring
+x = 10
+y = "5"
+z = add_numbers(x, y)
+print("Result is: " + str(z))

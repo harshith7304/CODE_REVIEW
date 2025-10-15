@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Review Assistant</title>
+    <style>
+        body {
+            background: #fff;
+            color: #222;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .dark-mode {
+            background: #181818;
+            color: #eee;
+        }
+        .container {
+            width: 100vw;
+            max-width: 1800px;
+            min-width: 320px;
+            margin: 0;
+            padding: 4vw 4vw 3vw 4vw;
+            background: #fff;
+            border-radius: 0 24px 24px 0;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-height: 100vh;
+            justify-content: flex-start;
+        }
+        .dark-mode .container {
+            background: #232323;
+            color: #eee;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .toggle-mode {
+            float: right;
+            margin-top: -32px;
+            margin-right: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+        }
+        .dark-mode .toggle-mode {
+            background: #333;
+            color: #eee;
+        }
+        .input-section {
+            margin-bottom: 2vw;
+            width: 100%;
+            max-width: 1400px;
+        }
+        .input-label {
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: block;
+            font-size: 1.6vw;
+        }
+        .file-upload {
+            margin-bottom: 24px;
+        }
+        .file-upload input[type="file"] {
+            font-size: 1.2vw;
+            padding: 8px 0;
+        }
+        .code-paste {
+            margin-bottom: 16px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 340px;
+            font-family: monospace;
+            font-size: 22px;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            padding: 24px;
+            resize: vertical;
+            background: #fafafa;
+        }
+        .dark-mode textarea {
+            background: #222;
+            color: #eee;
+            border: 1px solid #444;
+        }
+        button {
+            background: #007bff;
+            color: #fff;
+            border: none;
+            padding: 1.2vw 2.5vw;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.5vw;
+            margin-top: 1vw;
+            min-width: 220px;
+        }
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+        .report-section {
+            margin-top: 2vw;
+            width: 100%;
+            max-width: 1400px;
+        }
+        .report-box {
+            background: #f8f8f8;
+            border: 1px solid #ddd;
+            border-radius: 16px;
+            padding: 3vw;
+            white-space: pre-wrap;
+            font-size: 1.4vw;
+            min-height: 220px;
+        }
+        .dark-mode .report-box {
+            background: #222;
+            color: #eee;
+            border: 1px solid #444;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                max-width: 99vw;
+                padding: 2vw 1vw;
+            }
+            .input-section, .report-section {
+                max-width: 99vw;
+            }
+            textarea {
+                min-height: 180px;
+                font-size: 16px;
+                padding: 12px;
+            }
+            button {
+                font-size: 16px;
+                padding: 12px 18px;
+            }
+            .report-box {
+                font-size: 15px;
+                padding: 12px;
+            }
+        }
+        .download-btn {
+            margin-top: 12px;
+            background: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="toggle-mode" id="toggle-mode">🌙 Dark Mode</button>
+        <h1>Code Review Assistant</h1>
+        <div class="input-section">
+            <div class="file-upload">
+                <label class="input-label" for="file-input">Upload Code File</label>
+                <input type="file" id="file-input" accept=".py,.js,.java,.cpp,.c,.cs,.ts,.php,.rb,.go,.rs,.swift,.kt,.html,.css,.sql,.sh,.r,.m,.txt">
+            </div>
+            <div class="code-paste">
+                <label class="input-label" for="code-textarea">Or Paste/Type Your Code</label>
+                <textarea id="code-textarea" placeholder="Paste or type your code here..."></textarea>
+            </div>
+            <button id="generate-btn">Generate Report</button>
+        </div>
+        <div class="report-section" id="report-section" style="display:none;">
+            <div class="report-box" id="report-box"></div>
+            <button class="download-btn" id="download-btn">Download Report</button>
+        </div>
+    </div>
+
+    <script>
+        // ...existing code...
+        // Dark/Light mode toggle
+        const toggleModeBtn = document.getElementById('toggle-mode');
+        toggleModeBtn.onclick = function() {
+            document.body.classList.toggle('dark-mode');
+            toggleModeBtn.textContent = document.body.classList.contains('dark-mode') ? '☀️ Light Mode' : '🌙 Dark Mode';
+        };
+
+        // Generate report logic
+        const fileInput = document.getElementById('file-input');
+        const codeTextarea = document.getElementById('code-textarea');
+        const generateBtn = document.getElementById('generate-btn');
+        const reportSection = document.getElementById('report-section');
+        const reportBox = document.getElementById('report-box');
+        const downloadBtn = document.getElementById('download-btn');
+
+        let lastReport = '';
+
+        generateBtn.onclick = async function() {
+            let code = '';
+            if (fileInput.files.length > 0) {
+                // Read file
+                const file = fileInput.files[0];
+                code = await file.text();
+            } else if (codeTextarea.value.trim().length > 0) {
+                code = codeTextarea.value.trim();
+            } else {
+                alert('Please upload a file or paste/type your code.');
+                return;
+            }
+            generateBtn.disabled = true;
+            reportBox.textContent = 'Analyzing...';
+            reportSection.style.display = 'block';
+
+            try {
+                const response = await fetch('/review', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                if (!response.ok) {
+                    let detail = await response.text();
+                    throw new Error(detail);
+                }
+                const data = await response.json();
+                lastReport = data.review;
+                reportBox.textContent = data.review;
+            } catch (e) {
+                reportBox.textContent = 'Error: ' + e.message;
+            } finally {
+                generateBtn.disabled = false;
+            }
+        };
+
+        downloadBtn.onclick = function() {
+            if (!lastReport) return;
+            const blob = new Blob([lastReport], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'code_review_report.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+    </script>
+</body>
+</html>
